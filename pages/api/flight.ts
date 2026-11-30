@@ -10,12 +10,13 @@ export default async function flight(
 ) {
   const { id } = req.query;
   const entry = examples.find((d) => d.id === id);
-  const url = entry?.igcUrl;
-  if (!url) {
+  if (!entry) {
     res.status(404).json(null);
     return;
   }
   try {
+    // Netlify sets URL to the site's address; fall back to the request host for local runs
+    const url = new URL(entry.igcUrl, process.env.URL || `http://${req.headers.host}`).href;
     const data = await fetchIgc(url, { meta: entry });
     res.status(200).json(data);
   } catch (err) {

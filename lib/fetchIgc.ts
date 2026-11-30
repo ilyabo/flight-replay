@@ -7,6 +7,9 @@ export default async function fetchIgc(
   opts: { meta?: any } = {}
 ): Promise<MovementTrace> {
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+  }
   const text = await response.text();
   const parsed = IGCParser.parse(text);
   return prepareIgcForTripsLayer(parsed, opts.meta);
