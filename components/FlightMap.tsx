@@ -376,12 +376,20 @@ const FlightMap: FC<Props> = ({ data }) => {
           // controller={true}
           views={
             new MapView({
-              controller: { doubleClickZoom: false, inertia: true, keyboard: false },
+              // In follow mode the camera is driven by the animation, so user input would fight it
+              controller: followMode
+                ? false
+                : { doubleClickZoom: false, inertia: true, keyboard: false },
             })
           }
           layers={layers}
           viewState={viewport}
-          onViewStateChange={({ viewState }: any) => setViewport(viewState)}
+          onViewStateChange={({ viewState }: any) => {
+            if (!followMode) setViewport(viewState);
+          }}
+          getCursor={({ isDragging }: any) =>
+            followMode ? 'default' : isDragging ? 'grabbing' : 'grab'
+          }
         >
           <StaticMap
             mapboxApiAccessToken={MAPBOX_ACCESS_TOKEN}
