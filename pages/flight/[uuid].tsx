@@ -1,6 +1,8 @@
 import { EnrichedMovementTrace, MovementTrace, TrajPoint } from '../../types';
 import { FC, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/router';
+import type { GetStaticPaths, GetStaticProps } from 'next';
+import examples from '../../examples.json';
+import fetchIgc from '../../lib/fetchIgc';
 import FlightMap from '../../components/FlightMap';
 import { Box, Flex, Spinner, VStack, Text } from '@chakra-ui/react';
 import { css, Global } from '@emotion/react';
@@ -12,7 +14,18 @@ import { colorAsRgb } from '../../lib/color';
 import { runningAverage, runningAverageArr } from '../../lib/orientation';
 import Link from 'next/link';
 
-export interface Props {}
+export interface Props {
+  entry: typeof examples[number];
+}
+
+export const getStaticPaths: GetStaticPaths = () => ({
+  paths: examples.map(({ id }) => ({ params: { uuid: id } })),
+  fallback: false,
+});
+
+export const getStaticProps: GetStaticProps<Props> = ({ params }) => ({
+  props: { entry: examples.find(({ id }) => id === params?.uuid)! },
+});
 
 const globalStyles = css`
   body {
@@ -93,43 +106,30 @@ function enrichMovementTrace(trace: MovementTrace): EnrichedMovementTrace {
   };
 }
 
-async function fetchMovementTrace(uuid: string): Promise<EnrichedMovementTrace> {
-  const response = await fetch(`/api/flight?id=${uuid}`);
-  if (response.status === 200) {
-    const result = await response.json();
-    return enrichMovementTrace(result);
-  }
-  throw new Error(await response.text());
-}
-
-const Uuid: FC<Props> = (props) => {
-  const { query } = useRouter();
-  const uuids = query.uuid;
+const Uuid: FC<Props> = ({ entry }) => {
   const [data, setData] = useState<EnrichedMovementTrace[]>();
   const [error, setError] = useState<string>();
   useEffect(() => {
-    (async () => {
-      if (uuids) {
-        try {
-          if (Array.isArray(uuids)) {
-            setData(await Promise.all(uuids.map(fetchMovementTrace)));
-          } else {
-            setData([await fetchMovementTrace(uuids)]);
-          }
-        } catch (err) {
-          console.log(err);
-          setError(`${err}`);
-        }
-      }
-    })();
-  }, [uuids]);
+    let cancelled = false;
+    fetchIgc(entry.igcUrl, { meta: entry })
+      .then((trace) => {
+        if (!cancelled) setData([enrichMovementTrace(trace)]);
+      })
+      .catch((err) => {
+        console.log(err);
+        if (!cancelled) setError(`${err}`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [entry]);
   return (
     <>
       <Global styles={globalStyles} />
       {error ? (
         <Box pt={20}>
           <VStack>
-            <Text color="tomato">Oops… Sorry, the trace couldn't be loaded</Text>
+            <Text color="tomato">Oops… Sorry, the trace couldn&apos;t be loaded</Text>
             <Text color="tomato">{error}</Text>
             <Text pt={10}>
               <Link href="/">Return to homepage</Link>
@@ -147,4 +147,7 @@ const Uuid: FC<Props> = (props) => {
   );
 };
 
-export default Uuid;
+// Remount on navigation between flights so that no state carries over
+const FlightPage: FC<Props> = (props) => <Uuid key={props.entry.id} {...props} />;
+
+export default FlightPage;

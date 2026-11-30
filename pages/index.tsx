@@ -28,11 +28,10 @@ const Home: NextPage = () => {
           <Box position="relative" maxWidth="100%" h={[200, 300, 400]} w={[300, 400, 500]}>
             <Image
               src={screenshot}
-              layout="fill"
-              objectFit="contain"
-              blurDataURL={screenshot.blurDataURL}
+              alt="Flight Replay screenshot"
+              fill
+              style={{ objectFit: 'contain' }}
               placeholder="blur"
-              quality={90}
             />
           </Box>
           <VStack spacing={5}>
