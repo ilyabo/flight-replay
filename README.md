@@ -16,8 +16,8 @@ NEXT_PUBLIC_MAPBOX_STYLE=...
 ```
 
 ```bash
-yarn install
-yarn dev
+pnpm install
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

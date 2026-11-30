@@ -1,0 +1,10 @@
+[build]
+  command = "pnpm build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # The site is a static export, so the Next.js runtime (functions) isn't needed
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+  # Overrides the site setting, which points to a style that no longer exists
+  NEXT_PUBLIC_MAPBOX_STYLE = "mapbox://styles/mapbox/satellite-streets-v11"
