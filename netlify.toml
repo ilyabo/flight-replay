@@ -8,3 +8,8 @@
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
   # Overrides the site setting, which points to a style that no longer exists
   NEXT_PUBLIC_MAPBOX_STYLE = "mapbox://styles/mapbox/satellite-streets-v11"
+
+# Takes precedence over the v3 plugin pinned in the site settings, which crashes
+# with current Next.js and ignores NETLIFY_NEXT_PLUGIN_SKIP
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

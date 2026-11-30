@@ -75,6 +75,9 @@ importers:
         specifier: ^6.1.17
         version: 6.1.17(react@18.3.1)
     devDependencies:
+      '@netlify/plugin-nextjs':
+        specifier: 5.16.9
+        version: 5.16.9
       '@types/d3-interpolate':
         specifier: ^3.0.1
         version: 3.0.1
@@ -737,6 +740,10 @@ packages:
 
   '@math.gl/web-mercator@3.5.6':
     resolution: {integrity: sha512-siWHLJGp9o8fDEM1t0Rby+JXftl6il0z3927liWGzkHqFftXPHY858ShPy45ThDU8q5lyCftg8aVgrv4nfD+Zw==}
+
+  '@netlify/plugin-nextjs@5.16.9':
+    resolution: {integrity: sha512-mGGT5FkuMaVHG9F3HFmhcI3cFKtzGlff5NwewEUimi2mHDGlSqpBAXWxwZxkt25nbkT1box5t+0tZ8/u5UWUww==}
+    engines: {node: '>=18.0.0'}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -3657,6 +3664,8 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.15.4
       gl-matrix: 3.3.0
+
+  '@netlify/plugin-nextjs@5.16.9': {}
 
   '@next/env@16.4.6': {}
 
